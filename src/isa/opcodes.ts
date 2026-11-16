@@ -1380,6 +1380,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => satI32(a),
     description: 'Convert a 64-bit float to a signed 32-bit integer (truncate toward zero; out-of-range values saturate, NaN → 0).\nvdst = (int)src0[0:1]',
     syntax: 'v_cvt_i32_f64 vdst, src0[0:1]',
+    cycles: 16,
     types: { d: 'b32', s: ['f64'] },
   },
   {
@@ -1390,6 +1391,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => a | 0,
     description: 'Convert a signed 32-bit integer to a 64-bit float (exact).\nvdst[0:1] = (double)(int)src0',
     syntax: 'v_cvt_f64_i32 vdst[0:1], src0',
+    cycles: 16,
     types: { d: 'f64', s: ['b32'] },
   },
   {
@@ -1400,6 +1402,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => a,
     description: 'Convert a 64-bit float to a 32-bit float, rounding to nearest even (too large → ±∞).\nvdst = (float)src0[0:1]',
     syntax: 'v_cvt_f32_f64 vdst, src0[0:1]',
+    cycles: 16,
     types: { d: 'f32', s: ['f64'] },
   },
   {
@@ -1410,6 +1413,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => a,
     description: 'Convert a 32-bit float to a 64-bit float (exact).\nvdst[0:1] = (double)src0',
     syntax: 'v_cvt_f64_f32 vdst[0:1], src0',
+    cycles: 16,
     types: { d: 'f64', s: ['f32'] },
   },
   {
@@ -1420,6 +1424,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.max(0, Math.min(0xFFFFFFFF, Math.trunc(a))) >>> 0,
     description: 'Convert a 64-bit float to an unsigned 32-bit integer (truncate, clamp to [0, 2³²-1], NaN → 0).\nvdst = (uint)src0[0:1]',
     syntax: 'v_cvt_u32_f64 vdst, src0[0:1]',
+    cycles: 16,
     types: { d: 'b32', s: ['f64'] },
   },
   {
@@ -1430,6 +1435,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => a >>> 0,
     description: 'Convert an unsigned 32-bit integer to a 64-bit float (exact).\nvdst[0:1] = (double)(uint)src0',
     syntax: 'v_cvt_f64_u32 vdst[0:1], src0',
+    cycles: 16,
     types: { d: 'f64', s: ['b32'] },
   },
   {
@@ -1440,6 +1446,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.trunc(a),
     description: 'Truncate a 64-bit float toward zero (drop the fractional part).\nvdst[0:1] = trunc(src0[0:1])',
     syntax: 'v_trunc_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
   {
@@ -1450,6 +1457,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.ceil(a),
     description: 'Round a 64-bit float up to an integer.\nvdst[0:1] = ceil(src0[0:1])',
     syntax: 'v_ceil_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
   {
@@ -1460,6 +1468,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => rndneF64(a),
     description: 'Round a 64-bit float to the nearest integer, ties to even.\nvdst[0:1] = roundEven(src0[0:1])',
     syntax: 'v_rndne_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
   {
@@ -1470,6 +1479,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.floor(a),
     description: 'Round a 64-bit float down to an integer.\nvdst[0:1] = floor(src0[0:1])',
     syntax: 'v_floor_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
   {
@@ -1481,6 +1491,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     description: 'Reciprocal of a 64-bit float. The emulator returns the correctly rounded value; hardware is accurate only to ' +
       'about 2^29 ULP (close to single precision), so real code refines it with v_fma_f64 (Newton-Raphson).\nvdst[0:1] = 1.0 / src0[0:1]',
     syntax: 'v_rcp_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
   {
@@ -1492,6 +1503,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     description: 'Reciprocal square root of a 64-bit float. Hardware is accurate only to about 2^29 ULP, so real code refines ' +
       'the result with v_fma_f64; the emulator computes it in double precision.\nvdst[0:1] = 1.0 / √src0[0:1]',
     syntax: 'v_rsq_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
   {
@@ -1503,6 +1515,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     description: 'Square root of a 64-bit float. The emulator returns the correctly rounded value; hardware is accurate only to ' +
       'about 2^29 ULP, so real code refines it with v_fma_f64.\nvdst[0:1] = √src0[0:1]',
     syntax: 'v_sqrt_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
   {
@@ -1514,6 +1527,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     description: 'Exponent of a 64-bit float, such that src0 = significand × 2^exponent with the significand in [0.5, 1.0) ' +
       '(subnormals are normalized; ±0, ±∞ and NaN give 0).\nvdst = exponent(src0[0:1])',
     syntax: 'v_frexp_exp_i32_f64 vdst, src0[0:1]',
+    cycles: 16,
     types: { d: 'b32', s: ['f64'] },
   },
   {
@@ -1525,6 +1539,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     description: 'Significand of a 64-bit float, in [0.5, 1.0) with the sign of src0 (subnormals are normalized; ±0, ±∞ and NaN ' +
       'are returned unchanged).\nvdst[0:1] = significand(src0[0:1])',
     syntax: 'v_frexp_mant_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
   {
@@ -1535,6 +1550,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => a - Math.floor(a),
     description: 'Fractional part of a 64-bit float (±∞ gives NaN).\nvdst[0:1] = src0[0:1] - floor(src0[0:1])',
     syntax: 'v_fract_f64 vdst[0:1], src0[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64'] },
   },
 ];
@@ -2987,6 +3003,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b, c) => fmaF64(a, b ?? 0, c ?? 0),
     description: 'Fused multiply-add of 64-bit floats with a single rounding.\nvdst[0:1] = src0[0:1] × src1[0:1] + src2[0:1]',
     syntax: 'v_fma_f64 vdst[0:1], src0[0:1], src1[0:1], src2[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'f64', 'f64'] },
   },
   {
@@ -2997,6 +3014,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => a + (b ?? 0),
     description: 'Add two 64-bit floats.\nvdst[0:1] = src0[0:1] + src1[0:1]',
     syntax: 'v_add_f64 vdst[0:1], src0[0:1], src1[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'f64'] },
   },
   {
@@ -3007,6 +3025,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => a * (b ?? 0),
     description: 'Multiply two 64-bit floats.\nvdst[0:1] = src0[0:1] × src1[0:1]',
     syntax: 'v_mul_f64 vdst[0:1], src0[0:1], src1[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'f64'] },
   },
   {
@@ -3017,6 +3036,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => fmin(a, b ?? 0),
     description: 'Minimum of two 64-bit floats. If one input is NaN the other is returned; -0 is less than +0.\nvdst[0:1] = min(src0[0:1], src1[0:1])',
     syntax: 'v_min_f64 vdst[0:1], src0[0:1], src1[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'f64'] },
   },
   {
@@ -3027,6 +3047,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => fmax(a, b ?? 0),
     description: 'Maximum of two 64-bit floats. If one input is NaN the other is returned; +0 is greater than -0.\nvdst[0:1] = max(src0[0:1], src1[0:1])',
     syntax: 'v_max_f64 vdst[0:1], src0[0:1], src1[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'f64'] },
   },
   {
@@ -3037,6 +3058,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => ldexpF64(a, (b ?? 0) | 0),
     description: 'Multiply a 64-bit float by a power of two given as a signed integer; a subnormal result is rounded once.\nvdst[0:1] = src0[0:1] × 2^src1',
     syntax: 'v_ldexp_f64 vdst[0:1], src0[0:1], src1',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'b32'] },
   },
   {
@@ -3049,6 +3071,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
       '53 × src1, moved further right by how far src0\'s exponent exceeds 1077. The bits are returned at their place value ' +
       '(rounded to nearest even when they fall in the subnormal range; for exponents of 1968 or more the result is scaled up by 2^128).\nvdst[0:1] = 2/π bits [53 × src1 …] for src0[0:1]',
     syntax: 'v_trig_preop_f64 vdst[0:1], src0[0:1], src1',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'b32'] },
   },
   {
@@ -3061,6 +3084,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
       'Newton-Raphson steps avoid subnormals, and set the lane\'s bit of sdst when v_div_fmas_f64 must rescale the quotient. ' +
       'A zero numerator or denominator gives NaN with the bit set.\nvdst[0:1] = scaled src0[0:1]',
     syntax: 'v_div_scale_f64 vdst[0:1], sdst, src0[0:1], src1[0:1], src2[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'f64', 'f64'] },
     vop3b: true,
     writesVCC: true,
@@ -3075,6 +3099,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
       'the result is also rescaled before rounding: by 2^128 if |src2| ≥ 2, otherwise by 2^-128.\n' +
       'vdst[0:1] = VCC[lane] ? 2^±128 × (src0 × src1 + src2) : src0 × src1 + src2',
     syntax: 'v_div_fmas_f64 vdst[0:1], src0[0:1], src1[0:1], src2[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'f64', 'f64'] },
     readsVCC: true,
   },
@@ -3088,6 +3113,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
       'numerator / denominator and handle the special cases: NaN, 0/0 and ∞/∞ (NaN), x/0 and ∞/y (±∞), x/∞ and 0/y (±0), ' +
       'underflow (±0) and an overflowed quotient (±∞).\nvdst[0:1] = fixup(src0[0:1], src1[0:1], src2[0:1])',
     syntax: 'v_div_fixup_f64 vdst[0:1], src0[0:1], src1[0:1], src2[0:1]',
+    cycles: 16,
     types: { d: 'f64', s: ['f64', 'f64', 'f64'] },
   },
   {

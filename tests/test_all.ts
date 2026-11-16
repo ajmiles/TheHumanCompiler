@@ -7706,12 +7706,26 @@ group('Hardware runs: the shared puzzle runner');
     ...compares64.flatMap(c => [`v_cmp_${c} vcc_lo, v[0:1], v[2:3]`, `v_cmpx_${c} v[0:1], v[2:3]`])];
   const notTwo = halfRate.filter(l => cyclesOf(`${l}\ns_endpgm`) !== 2);
   const fullRateNeighbours = ['v_lshlrev_b32 v2, v0, v1', 'v_ashrrev_i32 v2, v0, v1', 'v_cmp_eq_u32 vcc_lo, v0, v1', 'v_cmpx_gt_i32 v0, v1',
-    'v_cmp_lt_f32 vcc_lo, v0, v1', 'v_cmp_lt_f16 vcc_lo, v0, v1', 'v_cmp_class_f32 vcc_lo, v0, v1', 'v_add_f64 v[2:3], v[0:1], v[4:5]',
-    's_lshl_b64 s[0:1], s[2:3], 1'];
+    'v_cmp_lt_f32 vcc_lo, v0, v1', 'v_cmp_lt_f16 vcc_lo, v0, v1', 'v_cmp_class_f32 vcc_lo, v0, v1', 's_lshl_b64 s[0:1], s[2:3], 1'];
   assert(halfRate.length === 69 && notTwo.length === 0 && getAllOpcodes().filter(o => o.cycles === 2).length === 69 &&
     fullRateNeighbours.every(l => cyclesOf(`${l}\ns_endpgm`) === 1),
     'cycles: 2 for each of the 69 half-rate instructions (the 64-bit shifts and compares) and no others, 1 for 32- and 16-bit shifts and ' +
-    `compares, f64 math and scalar 64-bit shifts${notTwo.length ? `; not ${notTwo.join('; ')}` : ''}`);
+    `compares and scalar 64-bit shifts${notTwo.length ? `; not ${notTwo.join('; ')}` : ''}`);
+  const f64Unary = ['trunc', 'ceil', 'rndne', 'floor', 'rcp', 'rsq', 'sqrt', 'frexp_mant', 'fract'];
+  const sixteenthRate = ['v_cvt_i32_f64 v2, v[0:1]', 'v_cvt_f64_i32 v[2:3], v0', 'v_cvt_f32_f64 v2, v[0:1]', 'v_cvt_f64_f32 v[2:3], v0',
+    'v_cvt_u32_f64 v2, v[0:1]', 'v_cvt_f64_u32 v[2:3], v0', 'v_frexp_exp_i32_f64 v2, v[0:1]', ...f64Unary.map(m => `v_${m}_f64 v[2:3], v[0:1]`),
+    'v_fma_f64 v[2:3], v[0:1], v[4:5], v[6:7]', 'v_add_f64 v[2:3], v[0:1], v[4:5]', 'v_mul_f64 v[2:3], v[0:1], v[4:5]',
+    'v_min_f64 v[2:3], v[0:1], v[4:5]', 'v_max_f64 v[2:3], v[0:1], v[4:5]', 'v_ldexp_f64 v[2:3], v[0:1], v4',
+    'v_trig_preop_f64 v[2:3], v[0:1], v4', 'v_div_scale_f64 v[2:3], vcc_lo, v[0:1], v[0:1], v[4:5]',
+    'v_div_fmas_f64 v[2:3], v[0:1], v[4:5], v[6:7]', 'v_div_fixup_f64 v[2:3], v[0:1], v[4:5], v[6:7]'];
+  const notSixteen = sixteenthRate.filter(l => cyclesOf(`${l}\ns_endpgm`) !== 16);
+  const f32Versions = ['v_cvt_i32_f32 v2, v0', 'v_cvt_f32_i32 v2, v0', 'v_cvt_f32_f16 v2, v0', 'v_floor_f32 v2, v0', 'v_fract_f32 v2, v0',
+    'v_frexp_mant_f32 v2, v0', 'v_fma_f32 v2, v0, v1, v1', 'v_min_f32 v2, v0, v1', 'v_ldexp_f32 v2, v0, v1', 'v_div_fixup_f32 v2, v0, v1, v1',
+    'v_div_fmas_f32 v2, v0, v1, v1'];
+  assert(sixteenthRate.length === 26 && notSixteen.length === 0 && getAllOpcodes().filter(o => o.cycles === 16).length === 26 &&
+    f32Versions.every(l => cyclesOf(`${l}\ns_endpgm`) === 1),
+    'cycles: 16 for each of the 26 1/16-rate instructions (the f64 math, rounding and conversions) and no others, 1 for their f32 ' +
+    `versions${notSixteen.length ? `; not ${notSixteen.join('; ')}` : ''}`);
   const rcpForms = ['v_rcp_f32 v1, -v0', 'v_rcp_f32 v1, v0 quad_perm:[1,0,3,2]', 'v_rcp_f32 v1, v0 dpp8:[1,0,3,2,5,4,7,6]', 'v_rcp_f32 v1, v0 src0_sel:WORD_1'];
   const formOf = (src: string) => {
     const d = decodeBinary(assemble(src).binary)[0];
@@ -7721,6 +7735,10 @@ group('Hardware runs: the shared puzzle runner');
     cyclesOf('v_rcp_f32 v1, v0\nv_add_f32 v2, v1, v1\ns_endpgm') === 5, 'cycles: a quarter-rate instruction takes 4 in its VOP3, DPP and SDWA forms too');
   const compareVop3 = ['v_cmp_lt_f64 s4, -v[0:1], v[2:3]', 'v_cmp_class_f64 s4, -|v[0:1]|, v2', 'v_cmpx_ne_i64 v[0:1], s[2:3]', 'v_cmp_lt_u64 s4, v[0:1], v[2:3]'];
   assert(compareVop3.every(l => formOf(l) === 'VOP3A' && cyclesOf(`${l}\ns_endpgm`) === 2), 'cycles: a 64-bit compare takes 2 in its VOP3 form too');
+  const f64Vop3 = ['v_cvt_f64_f32 v[2:3], -v0', 'v_floor_f64 v[2:3], |v[0:1]|', 'v_cvt_i32_f64 v2, -v[0:1]'];
+  assert(f64Vop3.every(l => formOf(l) === 'VOP3A' && cyclesOf(`${l}\ns_endpgm`) === 16) &&
+    cyclesOf('v_cvt_f64_f32 v[2:3], v0\nv_mul_f64 v[2:3], v[2:3], v[2:3]\nv_cvt_f32_f64 v1, v[2:3]\nv_add_f32 v1, v1, v1\ns_endpgm') === 49,
+    'cycles: a 1/16-rate instruction takes 16 in its VOP3 form too, and three of them and a v_add_f32 take 49');
   assert(run.invocations.every(i => i.outputBits.length === 1 && i.outputBits[0].length === 32) && run.invocations[1].outputBits[0][0] === 0x3F800000,
     'runPuzzle: the bits of all 32 lanes of each output register');
   const crashed = runPuzzleBinary(smooth, assemble('v_mov_b32 v3, 0').binary);

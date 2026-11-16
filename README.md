@@ -50,15 +50,19 @@ with an Email/Password account of its own, whose UID is in `isRunner()` in
 [`firestore.rules`](firestore.rules).
 
 The simulated cycles (the Speed board) are one per instruction run, two for a
-half-rate one and four for a quarter-rate one (`cycles` in
-[`src/isa/opcodes.ts`](src/isa/opcodes.ts)). The half-rate ones are the 64-bit
-shifts (`v_lshlrev_b64`, `v_lshrrev_b64`, `v_ashrrev_i64`) and compares
-(`v_cmp_lt_f64`, `v_cmpx_eq_u64`, `v_cmp_class_f64`…). The quarter-rate ones
-are the f32 and f16 transcendentals (`v_rcp_f32`, `v_sqrt_f16`, `v_sin_f32`…),
-`v_mul_lo_u32`, `v_mul_hi_u32`, `v_mul_hi_i32`, `v_qsad_pk_u16_u8`,
-`v_mqsad_pk_u16_u8`, `v_mad_u64_u32` and `v_mad_i64_i32`. The `s_endpgm` that
-ends the program isn't counted: the devkit doesn't time it either. (Before
-1 November 2026 it was counted; the boards were cleared then.)
+half-rate one, four for a quarter-rate one and sixteen for a 1/16-rate one
+(`cycles` in [`src/isa/opcodes.ts`](src/isa/opcodes.ts)). The half-rate ones
+are the 64-bit shifts (`v_lshlrev_b64`, `v_lshrrev_b64`, `v_ashrrev_i64`) and
+compares (`v_cmp_lt_f64`, `v_cmpx_eq_u64`, `v_cmp_class_f64`…). The
+quarter-rate ones are the f32 and f16 transcendentals (`v_rcp_f32`,
+`v_sqrt_f16`, `v_sin_f32`…), `v_mul_lo_u32`, `v_mul_hi_u32`, `v_mul_hi_i32`,
+`v_qsad_pk_u16_u8`, `v_mqsad_pk_u16_u8`, `v_mad_u64_u32` and `v_mad_i64_i32`.
+The 1/16-rate ones are all the other f64 instructions: the math (`v_fma_f64`,
+`v_add_f64`, `v_div_scale_f64`, `v_sqrt_f64`…), rounding (`v_floor_f64`,
+`v_fract_f64`…) and conversions to and from f64 (`v_cvt_f64_f32`,
+`v_cvt_i32_f64`…). The `s_endpgm` that ends the program isn't counted: the
+devkit doesn't time it either. (Before 1 November 2026 it was counted; the
+boards were cleared then.)
 
 ## Players and their names
 

@@ -31,16 +31,15 @@ const HARDWARE_HELP = `
     which keeps each player's fastest.</p>
   <h4>Why it's usually more than simulated cycles</h4>
   <p>Simulated cycles count one per instruction, two for a half-rate one (64-bit shifts and compares, like
-    <code>v_lshlrev_b64</code> and <code>v_cmp_lt_f64</code>) and four for a quarter-rate one: the f32 and f16
-    transcendentals (<code>v_rcp_f32</code>, <code>v_sqrt_f32</code>, <code>v_sin_f32</code>…), 32-bit integer
-    multiplies (<code>v_mul_lo_u32</code>) and a few more. Instruction Info and the 📖 ISA Reference mark them. A
-    real GPU overlaps instructions, but each waits for its inputs, and your wave runs alone, with no other waves to
-    fill the gaps:</p>
+    <code>v_lshlrev_b64</code> and <code>v_cmp_lt_f64</code>), four for a quarter-rate one (the f32 and f16
+    transcendentals, like <code>v_rcp_f32</code> and <code>v_sin_f32</code>, 32-bit integer multiplies like
+    <code>v_mul_lo_u32</code>, and a few more) and sixteen for a 1/16-rate one: the rest of the 64-bit float
+    instructions (<code>v_fma_f64</code>, <code>v_cvt_f64_f32</code>…). Instruction Info and the 📖 ISA Reference
+    mark them. A real GPU overlaps instructions, but each waits for its inputs, and your wave runs alone, with no
+    other waves to fill the gaps:</p>
   <ul>
     <li><strong>Dependencies:</strong> an instruction that uses the result of the one just before it waits a few
       cycles. Independent instructions in between hide the wait.</li>
-    <li><strong>Slow instructions:</strong> 64-bit float math (<code>v_fma_f64</code>…) takes longer than the one
-      cycle it counts as.</li>
     <li><strong>Branches:</strong> a taken branch costs extra cycles while the GPU fetches the instructions at its
       target, and a loop pays that on every pass.</li>
     <li><strong>Vector to scalar:</strong> a branch or scalar instruction that reads VCC, EXEC or an SGPR waits for a
