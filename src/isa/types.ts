@@ -216,6 +216,8 @@ export interface OpcodeInfo {
   execute: SemanticFn;
   description: string;
   syntax: string;
+  /** Simulated cycles it takes, in any encoding: 4 for a quarter-rate instruction, 1 when omitted. */
+  cycles?: number;
   readsVCC?: boolean;   // Reads VCC (or the VOP3 SRC2 SGPR) per lane
   writesVCC?: boolean;  // Writes a lane mask to VCC (or the VOP3 SDST SGPR)
   halts?: boolean;      // s_endpgm: stops execution

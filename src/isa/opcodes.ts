@@ -782,6 +782,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => asFloat(1.0 / a),
     description: 'Compute the reciprocal (1/x) of a 32-bit float.\nvdst = 1.0 / src0',
     syntax: 'v_rcp_f32 vdst, src0',
+    cycles: 4,
   },
   {
     mnemonic: 'v_sqrt_f32',
@@ -791,6 +792,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => asFloat(Math.sqrt(a)),
     description: 'Compute the square root of a 32-bit float.\nvdst = √src0',
     syntax: 'v_sqrt_f32 vdst, src0',
+    cycles: 4,
   },
   {
     mnemonic: 'v_floor_f32',
@@ -865,6 +867,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => asFloat(Math.pow(2, a)),
     description: 'Compute 2^x (base-2 exponential) of a 32-bit float.\nvdst = 2^src0',
     syntax: 'v_exp_f32 vdst, src0',
+    cycles: 4,
   },
   {
     mnemonic: 'v_log_f32',
@@ -874,6 +877,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => asFloat(Math.log2(a)),
     description: 'Compute log₂(x) (base-2 logarithm) of a 32-bit float.\nvdst = log₂(src0)',
     syntax: 'v_log_f32 vdst, src0',
+    cycles: 4,
   },
   {
     mnemonic: 'v_cvt_f32_ubyte0',
@@ -933,6 +937,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => asFloat(1.0 / Math.sqrt(a)),
     description: 'Reciprocal square root of a 32-bit float.\nvdst = 1.0 / √src0',
     syntax: 'v_rsq_f32 vdst, src0',
+    cycles: 4,
   },
   {
     mnemonic: 'v_not_b32',
@@ -952,6 +957,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => asFloat(Math.sin(a * 2 * Math.PI)),
     description: 'Compute sin(2π × src0). Input is in turns, not radians.\nvdst = sin(2π × src0)',
     syntax: 'v_sin_f32 vdst, src0',
+    cycles: 4,
   },
   {
     mnemonic: 'v_cos_f32',
@@ -961,6 +967,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => asFloat(Math.cos(a * 2 * Math.PI)),
     description: 'Compute cos(2π × src0). Input is in turns, not radians.\nvdst = cos(2π × src0)',
     syntax: 'v_cos_f32 vdst, src0',
+    cycles: 4,
   },
   {
     mnemonic: 'v_bfrev_b32',
@@ -1071,6 +1078,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => 1.0 / a,
     description: 'Reciprocal with IEEE flag reporting.\nvdst = 1.0 / src0',
     syntax: 'v_rcp_iflag_f32 vdst, src0',
+    cycles: 4,
   },
   {
     mnemonic: 'v_movreld_b32',
@@ -1160,6 +1168,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => 1.0 / a,
     description: 'Reciprocal of a 16-bit float.\nvdst = 1.0 / src0',
     syntax: 'v_rcp_f16 vdst, src0',
+    cycles: 4,
     types: { d: 'f16', s: ['f16'] },
   },
   {
@@ -1170,6 +1179,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.sqrt(a),
     description: 'Square root of a 16-bit float.\nvdst = √src0',
     syntax: 'v_sqrt_f16 vdst, src0',
+    cycles: 4,
     types: { d: 'f16', s: ['f16'] },
   },
   {
@@ -1180,6 +1190,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.pow(2, a),
     description: 'Base-2 exponential of a 16-bit float.\nvdst = 2^src0',
     syntax: 'v_exp_f16 vdst, src0',
+    cycles: 4,
     types: { d: 'f16', s: ['f16'] },
   },
   {
@@ -1248,6 +1259,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => 1.0 / Math.sqrt(a),
     description: 'Reciprocal square root of a 16-bit float.\nvdst = 1.0 / √src0',
     syntax: 'v_rsq_f16 vdst, src0',
+    cycles: 4,
     types: { d: 'f16', s: ['f16'] },
   },
   {
@@ -1258,6 +1270,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.log2(a),
     description: 'Base-2 logarithm of a 16-bit float.\nvdst = log₂(src0)',
     syntax: 'v_log_f16 vdst, src0',
+    cycles: 4,
     types: { d: 'f16', s: ['f16'] },
   },
   {
@@ -1308,6 +1321,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.sin(a * 2 * Math.PI),
     description: 'Sine of a 16-bit float (input in turns).\nvdst = sin(2π × src0)',
     syntax: 'v_sin_f16 vdst, src0',
+    cycles: 4,
     types: { d: 'f16', s: ['f16'] },
   },
   {
@@ -1318,6 +1332,7 @@ const VOP1_OPCODES: OpcodeInfo[] = [
     execute: (a) => Math.cos(a * 2 * Math.PI),
     description: 'Cosine of a 16-bit float (input in turns).\nvdst = cos(2π × src0)',
     syntax: 'v_cos_f16 vdst, src0',
+    cycles: 4,
     types: { d: 'f16', s: ['f16'] },
   },
   {
@@ -1690,6 +1705,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => Math.imul(a >>> 0, (b ?? 0) >>> 0) >>> 0,
     description: 'Multiply two unsigned 32-bit integers, return low 32 bits.',
     syntax: 'v_mul_lo_u32 vdst, src0, src1',
+    cycles: 4,
     isIntegerOp: true,
   },
   {
@@ -1704,6 +1720,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     },
     description: 'Multiply two unsigned 32-bit integers, return high 32 bits.',
     syntax: 'v_mul_hi_u32 vdst, src0, src1',
+    cycles: 4,
     isIntegerOp: true,
   },
   {
@@ -2687,6 +2704,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     },
     description: 'Multiply two signed 32-bit integers, return high 32 bits.\nvdst = hi32((int)src0 × (int)src1)',
     syntax: 'v_mul_hi_i32 vdst, src0, src1',
+    cycles: 4,
     isIntegerOp: true,
   },
   {
@@ -3087,6 +3105,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b, c) => sadU8(a, b ?? 0, c ?? 0) & 0xFFFF,
     description: 'Sums of absolute byte differences between src1 and four sliding 32-bit windows of the 64-bit src0, each added to one 16-bit field of src2.\nvdst[16k+15:16k] = sad(src0[8k+31:8k], src1) + src2[16k+15:16k], k = 0..3',
     syntax: 'v_qsad_pk_u16_u8 v[vdst:vdst+1], v[src0:src0+1], src1, v[src2:src2+1]',
+    cycles: 4,
     isIntegerOp: true,
   },
   {
@@ -3097,6 +3116,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b, c) => msadU8(a, b ?? 0, c ?? 0) & 0xFFFF,
     description: 'Like v_qsad_pk_u16_u8, but bytes where src1 is zero are skipped (masked SAD).\nvdst[16k+15:16k] = msad(src0[8k+31:8k], src1) + src2[16k+15:16k], k = 0..3',
     syntax: 'v_mqsad_pk_u16_u8 v[vdst:vdst+1], v[src0:src0+1], src1, v[src2:src2+1]',
+    cycles: 4,
     isIntegerOp: true,
   },
   {
@@ -3120,6 +3140,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     },
     description: 'Multiply-add producing a 64-bit result and a carry-out.\n{sdst[lane], vdst[0:1]} = (u64)src0 × (u64)src1 + src2[0:1]',
     syntax: 'v_mad_u64_u32 v[vdst:vdst+1], vcc_lo, src0, src1, v[src2:src2+1]',
+    cycles: 4,
     isIntegerOp: true,
     writesVCC: true,
     vop3b: true,
@@ -3135,6 +3156,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     },
     description: 'Signed multiply-add producing a 64-bit result and a carry-out.\n{sdst[lane], vdst[0:1]} = (i64)src0 × (i64)src1 + src2[0:1]',
     syntax: 'v_mad_i64_i32 v[vdst:vdst+1], vcc_lo, src0, src1, v[src2:src2+1]',
+    cycles: 4,
     isIntegerOp: true,
     writesVCC: true,
     vop3b: true,

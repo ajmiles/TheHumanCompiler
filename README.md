@@ -49,8 +49,12 @@ first check-in there's no board, and nothing is uploaded. The devkit signs in
 with an Email/Password account of its own, whose UID is in `isRunner()` in
 [`firestore.rules`](firestore.rules).
 
-The simulated cycles (the Speed board) are one per instruction run, not counting
-the `s_endpgm` that ends the program: the devkit doesn't time it either. (Before
+The simulated cycles (the Speed board) are one per instruction run, or four for
+a quarter-rate one (`cycles` in [`src/isa/opcodes.ts`](src/isa/opcodes.ts)):
+the f32 and f16 transcendentals (`v_rcp_f32`, `v_sqrt_f16`, `v_sin_f32`…),
+`v_mul_lo_u32`, `v_mul_hi_u32`, `v_mul_hi_i32`, `v_qsad_pk_u16_u8`,
+`v_mqsad_pk_u16_u8`, `v_mad_u64_u32` and `v_mad_i64_i32`. The `s_endpgm` that
+ends the program isn't counted: the devkit doesn't time it either. (Before
 1 November 2026 it was counted; the boards were cleared then.)
 
 ## Players and their names

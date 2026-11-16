@@ -7676,8 +7676,8 @@ group('Hardware runs: the shared puzzle runner');
   const smooth = getPuzzleById('smooth-clamp')!;
   const asm = assemble(SMOOTH_CLAMP);
   const run = runPuzzleBinary(smooth, asm.binary);
-  assert(run.result.pass && run.invocations.length === 2 && run.invocations.every(i => i.cycles === 9) && run.cycles === 18,
-    'runPuzzle: each invocation runs the 9 instructions before s_endpgm, which is not counted: 18 for the Speed board');
+  assert(run.result.pass && run.invocations.length === 2 && run.invocations.every(i => i.cycles === 12) && run.cycles === 24,
+    'runPuzzle: each invocation runs the 9 instructions before s_endpgm, which is not counted, v_rcp_f32 taking 4 cycles: 24 for the Speed board');
   const cyclesOf = (src: string) => {
     const e = new Emulator();
     e.load(assemble(src).binary);
@@ -7687,6 +7687,24 @@ group('Hardware runs: the shared puzzle runner');
   assert(cyclesOf('v_mov_b32 v1, v0\ns_endpgm') === 1 && cyclesOf('s_endpgm') === 0 &&
     cyclesOf('s_branch end\nv_mov_b32 v1, v0\nend: s_endpgm') === 1 && cyclesOf('s_mov_b32 s0, 2\nloop: s_sub_u32 s0, s0, 1\ns_cmp_eq_u32 s0, 0\ns_cbranch_scc0 loop\ns_endpgm') === 7,
     "cycles: one per instruction run, but not the s_endpgm that ends the program (the devkit doesn't time it)");
+  const transcendentals = ['v_rcp_f32', 'v_rcp_iflag_f32', 'v_rsq_f32', 'v_sqrt_f32', 'v_exp_f32', 'v_log_f32', 'v_sin_f32', 'v_cos_f32',
+    'v_rcp_f16', 'v_rsq_f16', 'v_sqrt_f16', 'v_exp_f16', 'v_log_f16', 'v_sin_f16', 'v_cos_f16'];
+  const quarterRate = [...transcendentals.map(m => `${m} v1, v0`), 'v_mul_lo_u32 v2, v0, v1', 'v_mul_hi_u32 v2, v0, v1', 'v_mul_hi_i32 v2, v0, v1',
+    'v_qsad_pk_u16_u8 v[2:3], v[0:1], v4, v[6:7]', 'v_mqsad_pk_u16_u8 v[2:3], v[0:1], v4, v[6:7]',
+    'v_mad_u64_u32 v[2:3], vcc_lo, v0, v1, v[4:5]', 'v_mad_i64_i32 v[2:3], vcc_lo, v0, v1, v[4:5]'];
+  const notFour = quarterRate.filter(l => cyclesOf(`${l}\ns_endpgm`) !== 4);
+  const fullRate = ['v_mul_u32_u24 v2, v0, v1', 'v_mul_hi_u32_u24 v2, v0, v1', 'v_mul_lo_u16 v2, v0, v1', 'v_sad_u32 v2, v0, v1, v1',
+    'v_fma_f32 v2, v0, v1, v1', 'v_floor_f32 v1, v0', 's_mul_i32 s0, s1, s2'];
+  assert(quarterRate.length === 22 && notFour.length === 0 && getAllOpcodes().filter(o => (o.cycles ?? 1) !== 1).length === 22 &&
+    fullRate.every(l => cyclesOf(`${l}\ns_endpgm`) === 1),
+    `cycles: 4 for each of the 22 quarter-rate instructions, 1 for any other (24-bit and 16-bit multiplies too)${notFour.length ? `; not ${notFour.join('; ')}` : ''}`);
+  const rcpForms = ['v_rcp_f32 v1, -v0', 'v_rcp_f32 v1, v0 quad_perm:[1,0,3,2]', 'v_rcp_f32 v1, v0 dpp8:[1,0,3,2,5,4,7,6]', 'v_rcp_f32 v1, v0 src0_sel:WORD_1'];
+  const formOf = (src: string) => {
+    const d = decodeBinary(assemble(src).binary)[0];
+    return d.extra ?? d.encoding;
+  };
+  assert(rcpForms.map(formOf).join() === 'VOP3A,DPP16,DPP8,SDWA' && rcpForms.every(l => cyclesOf(`${l}\ns_endpgm`) === 4) &&
+    cyclesOf('v_rcp_f32 v1, v0\nv_add_f32 v2, v1, v1\ns_endpgm') === 5, 'cycles: a quarter-rate instruction takes 4 in its VOP3, DPP and SDWA forms too');
   assert(run.invocations.every(i => i.outputBits.length === 1 && i.outputBits[0].length === 32) && run.invocations[1].outputBits[0][0] === 0x3F800000,
     'runPuzzle: the bits of all 32 lanes of each output register');
   const crashed = runPuzzleBinary(smooth, assemble('v_mov_b32 v3, 0').binary);
@@ -7896,10 +7914,10 @@ group('Hardware runs: the harness');
 
 group('Hardware runs: checking a submission');
 {
-  const ok = verify(SMOOTH_CLAMP, 'smooth-clamp', { codeSize: 56, vgprsUsed: 4, cycles: 18 });
-  assert(ok.ok && JSON.stringify(ok.stats) === '{"codeSize":56,"vgprsUsed":4,"cycles":18}' && ok.claimMismatches === undefined && ok.job?.runs === 100,
+  const ok = verify(SMOOTH_CLAMP, 'smooth-clamp', { codeSize: 56, vgprsUsed: 4, cycles: 24 });
+  assert(ok.ok && JSON.stringify(ok.stats) === '{"codeSize":56,"vgprsUsed":4,"cycles":24}' && ok.claimMismatches === undefined && ok.job?.runs === 100,
     'verify: a correct solution with the stats it claims');
-  assert(verify(SMOOTH_CLAMP, 'smooth-clamp', { codeSize: 40, cycles: 18 }).claimMismatches?.join() === 'codeSize: claimed 40, actually 56',
+  assert(verify(SMOOTH_CLAMP, 'smooth-clamp', { codeSize: 40, cycles: 24 }).claimMismatches?.join() === 'codeSize: claimed 40, actually 56',
     'verify: a claim that does not match is reported');
   assert(verify(SMOOTH_CLAMP, 'no-such-puzzle').reason === "There is no puzzle 'no-such-puzzle'" &&
     verify('v_bogus v0\ns_endpgm', 'smooth-clamp').reason?.startsWith('Line 1: ') === true, 'verify: an unknown puzzle, a line that does not assemble');

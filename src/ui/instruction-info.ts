@@ -949,6 +949,8 @@ export class InstructionInfo {
       `<span class="instr-info-opcode">${escapeHtml(opcodeText)}</span>` +
       `<span class="instr-info-sep">|</span>` +
       `<span class="instr-info-mnemonic">${escapeHtml(info.mnemonic)}</span>` +
+      (info.cycles ? `<span class="instr-info-sep">|</span><span class="instr-info-cycles" ` +
+        `title="Quarter rate: ${info.cycles} simulated cycles, where most instructions take 1">${info.cycles} cycles</span>` : '') +
       `</div>`;
   }
 

@@ -537,7 +537,7 @@ export class Encyclopedia {
         html += `<td class="ency-mnemonic">${instr.mnemonic}</td>`;
         html += `<td class="ency-opcode">0x${instr.opcode.toString(16).padStart(2, '0')}</td>`;
         html += `<td class="ency-syntax">${instr.syntax}</td>`;
-        html += `<td>${desc}</td>`;
+        html += `<td>${desc}${instr.cycles ? ` <span class="ency-cycles">Quarter rate: ${instr.cycles} cycles.</span>` : ''}</td>`;
         html += `</tr>`;
       }
       html += `</tbody></table></div>`;

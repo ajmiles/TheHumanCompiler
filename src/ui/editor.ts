@@ -252,6 +252,7 @@ function registerLanguage(): void {
           { value: '```\n' + info.syntax + '\n```' },
           { value: info.description },
         ];
+        if (info.cycles) contents.push({ value: `Quarter rate: ${info.cycles} cycles, where most instructions take 1.` });
         // On the mnemonic of a VOP1, VOP2 or VOPC instruction: the other encodings it can switch to
         const lineText = model.getLineContent(position.lineNumber);
         if (checkLine(lineText).instr?.spans?.mnemonic?.start === word.startColumn) {

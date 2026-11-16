@@ -321,6 +321,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.ency-cycles {
+  color: var(--accent-orange);
+}
+
 .ency-syntax {
   color: var(--text-primary) !important;
   font-family: var(--font-mono);

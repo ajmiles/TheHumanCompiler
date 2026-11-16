@@ -30,14 +30,16 @@ const HARDWARE_HELP = `
   <p>The Puzzle Complete box times the solution you've just run. Submitting your score puts its time on the board,
     which keeps each player's fastest.</p>
   <h4>Why it's usually more than simulated cycles</h4>
-  <p>Simulated cycles count one per instruction. A real GPU overlaps instructions, but each waits for its inputs, and
-    your wave runs alone, with no other waves to fill the gaps:</p>
+  <p>Simulated cycles count one per instruction, or four for a quarter-rate one: the f32 and f16 transcendentals
+    (<code>v_rcp_f32</code>, <code>v_sqrt_f32</code>, <code>v_sin_f32</code>…), 32-bit integer multiplies
+    (<code>v_mul_lo_u32</code>) and a few more, which Instruction Info and the 📖 ISA Reference mark. A real GPU
+    overlaps instructions, but each waits for its inputs, and your wave runs alone, with no other waves to fill the
+    gaps:</p>
   <ul>
     <li><strong>Dependencies:</strong> an instruction that uses the result of the one just before it waits a few
       cycles. Independent instructions in between hide the wait.</li>
-    <li><strong>Slow instructions:</strong> transcendentals (<code>v_rcp_f32</code>, <code>v_sqrt_f32</code>,
-      <code>v_sin_f32</code>…), 64-bit float math and 32-bit integer multiplies (<code>v_mul_lo_u32</code>) take
-      longer.</li>
+    <li><strong>Slow instructions:</strong> 64-bit float math (<code>v_fma_f64</code>…) takes longer than the one
+      cycle it counts as.</li>
     <li><strong>Branches:</strong> a taken branch costs extra cycles while the GPU fetches the instructions at its
       target, and a loop pays that on every pass.</li>
     <li><strong>Vector to scalar:</strong> a branch or scalar instruction that reads VCC, EXEC or an SGPR waits for a

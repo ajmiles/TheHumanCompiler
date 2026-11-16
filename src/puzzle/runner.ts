@@ -50,7 +50,10 @@ export function collectInvocationOutputs(state: GPUState, puzzle: Puzzle, invoca
 }
 
 export interface InvocationRun {
-  /** Instructions executed, not counting the s_endpgm that ends it: the "cycles" of the Speed leaderboard. */
+  /**
+   * Simulated cycles, the "cycles" of the Speed leaderboard: one per instruction executed, four for a quarter-rate
+   * one, not counting the s_endpgm that ends it.
+   */
   cycles: number;
   /** The bits of every lane of each output register at the end: outputBits[output][lane]. */
   outputBits: number[][];
@@ -60,7 +63,7 @@ export interface PuzzleRun {
   result: PuzzleResult;
   /** The invocations that ran to s_endpgm; a crash stops the run. */
   invocations: InvocationRun[];
-  /** Instructions executed by all the invocations. */
+  /** Simulated cycles of all the invocations. */
   cycles: number;
   /** Highest VGPR any invocation reached through M0-relative addressing, or -1. */
   peakIndirectVgpr: number;

@@ -22,7 +22,10 @@ export interface SolutionStats {
   /** Bytes of machine code. */
   codeSize: number;
   vgprsUsed: number;
-  /** Instructions executed over all invocations, not counting each one's s_endpgm (the Speed board). */
+  /**
+   * Simulated cycles over all invocations (the Speed board): one per instruction executed, four for a quarter-rate
+   * one, not counting each invocation's s_endpgm.
+   */
   cycles: number;
 }
 
