@@ -1,7 +1,7 @@
 // ── Instruction Encyclopedia ──
 // Interactive reference manual for RDNA2 instruction formats
 
-import { getAllOpcodes } from '../isa/opcodes';
+import { getAllOpcodes, rateName } from '../isa/opcodes';
 import { InstructionFormat, OpcodeInfo } from '../isa/types';
 
 interface BitField {
@@ -537,7 +537,7 @@ export class Encyclopedia {
         html += `<td class="ency-mnemonic">${instr.mnemonic}</td>`;
         html += `<td class="ency-opcode">0x${instr.opcode.toString(16).padStart(2, '0')}</td>`;
         html += `<td class="ency-syntax">${instr.syntax}</td>`;
-        html += `<td>${desc}${instr.cycles ? ` <span class="ency-cycles">Quarter rate: ${instr.cycles} cycles.</span>` : ''}</td>`;
+        html += `<td>${desc}${instr.cycles ? ` <span class="ency-cycles">${rateName(instr.cycles)}: ${instr.cycles} cycles.</span>` : ''}</td>`;
         html += `</tr>`;
       }
       html += `</tbody></table></div>`;

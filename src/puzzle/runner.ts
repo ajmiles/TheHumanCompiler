@@ -51,8 +51,8 @@ export function collectInvocationOutputs(state: GPUState, puzzle: Puzzle, invoca
 
 export interface InvocationRun {
   /**
-   * Simulated cycles, the "cycles" of the Speed leaderboard: one per instruction executed, four for a quarter-rate
-   * one, not counting the s_endpgm that ends it.
+   * Simulated cycles, the "cycles" of the Speed leaderboard: one per instruction executed, two for a half-rate one
+   * and four for a quarter-rate one, not counting the s_endpgm that ends it.
    */
   cycles: number;
   /** The bits of every lane of each output register at the end: outputBits[output][lane]. */

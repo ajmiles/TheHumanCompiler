@@ -6,7 +6,7 @@
 // 'monaco-editor' package root pulls in. Only the custom 'amdasm' language is used.
 import 'monaco-editor/esm/vs/editor/edcore.main.js';
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api.js';
-import { getAllMnemonics, getAllOpcodes, lookupByMnemonic } from '../isa/opcodes';
+import { getAllMnemonics, getAllOpcodes, lookupByMnemonic, rateName } from '../isa/opcodes';
 import { InstructionFormat } from '../isa/types';
 import { checkLine, encodingOptions } from '../assembler/operand-edit';
 import { registerAt } from './register-hover';
@@ -252,7 +252,7 @@ function registerLanguage(): void {
           { value: '```\n' + info.syntax + '\n```' },
           { value: info.description },
         ];
-        if (info.cycles) contents.push({ value: `Quarter rate: ${info.cycles} cycles, where most instructions take 1.` });
+        if (info.cycles) contents.push({ value: `${rateName(info.cycles)}: ${info.cycles} cycles, where most instructions take 1.` });
         // On the mnemonic of a VOP1, VOP2 or VOPC instruction: the other encodings it can switch to
         const lineText = model.getLineContent(position.lineNumber);
         if (checkLine(lineText).instr?.spans?.mnemonic?.start === word.startColumn) {

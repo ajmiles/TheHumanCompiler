@@ -2725,6 +2725,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => Number((BigInt((b ?? 0) >>> 0) << BigInt(a & 63)) & 0xFFFFFFFFn) >>> 0,
     description: '64-bit left shift of the register pair src1 by src0[5:0] (reversed operand order).\nvdst[0:1] = src1[0:1] << src0[5:0]',
     syntax: 'v_lshlrev_b64 v[vdst:vdst+1], src0, v[src1:src1+1]',
+    cycles: 2,
     isIntegerOp: true,
   },
   {
@@ -2735,6 +2736,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => Number((BigInt((b ?? 0) >>> 0) >> BigInt(a & 63)) & 0xFFFFFFFFn) >>> 0,
     description: '64-bit logical right shift of the register pair src1 by src0[5:0] (reversed operand order).\nvdst[0:1] = src1[0:1] >> src0[5:0]',
     syntax: 'v_lshrrev_b64 v[vdst:vdst+1], src0, v[src1:src1+1]',
+    cycles: 2,
     isIntegerOp: true,
   },
   {
@@ -2745,6 +2747,7 @@ const VOP3_ONLY_OPCODES: OpcodeInfo[] = [
     execute: (a, b) => Number(BigInt.asUintN(32, BigInt((b ?? 0) | 0) >> BigInt(a & 63))) >>> 0,
     description: '64-bit arithmetic right shift of the register pair src1 by src0[5:0] (reversed operand order).\nvdst[0:1] = (int64)src1[0:1] >> src0[5:0]',
     syntax: 'v_ashrrev_i64 v[vdst:vdst+1], src0, v[src1:src1+1]',
+    cycles: 2,
     isIntegerOp: true,
   },
   {
@@ -3323,6 +3326,8 @@ function compareEntry(type: CompareType, op: CompareOp, opcode: number, cmpx: bo
     execute: compareExecute(type, op),
     description: compareDescription(type, op, cmpx),
     syntax: `${mnemonic} src0${wide ? '[0:1]' : ''}, vsrc1${wide && op !== 'class' ? '[0:1]' : ''}`,
+    // Half rate: every 64-bit compare
+    ...(wide ? { cycles: 2 } : {}),
     types: { d: 'b32', s: [src, op === 'class' ? 'b32' : src] },
     compare: { type, op },
     ...(cmpx ? {} : { writesVCC: true }),
@@ -3811,4 +3816,9 @@ export function getAllMnemonics(): string[] {
 
 export function getAllOpcodes(): OpcodeInfo[] {
   return Array.from(byMnemonic.values());
+}
+
+/** What the UI calls the rate of an instruction that takes more than 1 simulated cycle. */
+export function rateName(cycles: number): string {
+  return cycles === 2 ? 'Half rate' : cycles === 4 ? 'Quarter rate' : `1/${cycles} rate`;
 }

@@ -6,7 +6,7 @@ import {
   AssemblyResult, DecodedInstruction, InstructionFormat, OpcodeInfo, Operand, OperandSlot, OperandType, ParsedInstruction,
   SourceSpan,
 } from '../isa/types';
-import { lookupByMnemonic } from '../isa/opcodes';
+import { lookupByMnemonic, rateName } from '../isa/opcodes';
 import { decodeBinary, describeDppCtrl, dppCtrlMeaning, encodeInstruction, planEncoding, scalarRegName, sourceFieldName } from '../isa/encoding';
 import { OperandRole, operandRegCount, valuSourceCount, hasPackedModifiers, omodIgnored, vopTypes } from '../isa/operands';
 import { VCC_LO } from '../isa/constants';
@@ -950,7 +950,7 @@ export class InstructionInfo {
       `<span class="instr-info-sep">|</span>` +
       `<span class="instr-info-mnemonic">${escapeHtml(info.mnemonic)}</span>` +
       (info.cycles ? `<span class="instr-info-sep">|</span><span class="instr-info-cycles" ` +
-        `title="Quarter rate: ${info.cycles} simulated cycles, where most instructions take 1">${info.cycles} cycles</span>` : '') +
+        `title="${rateName(info.cycles)}: ${info.cycles} simulated cycles, where most instructions take 1">${info.cycles} cycles</span>` : '') +
       `</div>`;
   }
 

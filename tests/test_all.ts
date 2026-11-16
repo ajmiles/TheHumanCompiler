@@ -7695,9 +7695,23 @@ group('Hardware runs: the shared puzzle runner');
   const notFour = quarterRate.filter(l => cyclesOf(`${l}\ns_endpgm`) !== 4);
   const fullRate = ['v_mul_u32_u24 v2, v0, v1', 'v_mul_hi_u32_u24 v2, v0, v1', 'v_mul_lo_u16 v2, v0, v1', 'v_sad_u32 v2, v0, v1, v1',
     'v_fma_f32 v2, v0, v1, v1', 'v_floor_f32 v1, v0', 's_mul_i32 s0, s1, s2'];
-  assert(quarterRate.length === 22 && notFour.length === 0 && getAllOpcodes().filter(o => (o.cycles ?? 1) !== 1).length === 22 &&
+  assert(quarterRate.length === 22 && notFour.length === 0 && getAllOpcodes().filter(o => o.cycles === 4).length === 22 &&
     fullRate.every(l => cyclesOf(`${l}\ns_endpgm`) === 1),
-    `cycles: 4 for each of the 22 quarter-rate instructions, 1 for any other (24-bit and 16-bit multiplies too)${notFour.length ? `; not ${notFour.join('; ')}` : ''}`);
+    `cycles: 4 for each of the 22 quarter-rate instructions and no others, 1 for the 24-bit and 16-bit multiplies${notFour.length ? `; not ${notFour.join('; ')}` : ''}`);
+  const floatConditions = ['f', 'lt', 'eq', 'le', 'gt', 'lg', 'ge', 'o', 'u', 'nge', 'nlg', 'ngt', 'nle', 'neq', 'nlt', 'tru'];
+  const intConditions = ['f', 'lt', 'eq', 'le', 'gt', 'ne', 'ge', 't'];
+  const compares64 = [...floatConditions.map(c => `${c}_f64`), ...['i64', 'u64'].flatMap(t => intConditions.map(c => `${c}_${t}`))];
+  const halfRate = ['v_lshlrev_b64 v[2:3], v0, v[4:5]', 'v_lshrrev_b64 v[2:3], v0, v[4:5]', 'v_ashrrev_i64 v[2:3], v0, v[4:5]',
+    'v_cmp_class_f64 vcc_lo, v[0:1], v2', 'v_cmpx_class_f64 v[0:1], v2',
+    ...compares64.flatMap(c => [`v_cmp_${c} vcc_lo, v[0:1], v[2:3]`, `v_cmpx_${c} v[0:1], v[2:3]`])];
+  const notTwo = halfRate.filter(l => cyclesOf(`${l}\ns_endpgm`) !== 2);
+  const fullRateNeighbours = ['v_lshlrev_b32 v2, v0, v1', 'v_ashrrev_i32 v2, v0, v1', 'v_cmp_eq_u32 vcc_lo, v0, v1', 'v_cmpx_gt_i32 v0, v1',
+    'v_cmp_lt_f32 vcc_lo, v0, v1', 'v_cmp_lt_f16 vcc_lo, v0, v1', 'v_cmp_class_f32 vcc_lo, v0, v1', 'v_add_f64 v[2:3], v[0:1], v[4:5]',
+    's_lshl_b64 s[0:1], s[2:3], 1'];
+  assert(halfRate.length === 69 && notTwo.length === 0 && getAllOpcodes().filter(o => o.cycles === 2).length === 69 &&
+    fullRateNeighbours.every(l => cyclesOf(`${l}\ns_endpgm`) === 1),
+    'cycles: 2 for each of the 69 half-rate instructions (the 64-bit shifts and compares) and no others, 1 for 32- and 16-bit shifts and ' +
+    `compares, f64 math and scalar 64-bit shifts${notTwo.length ? `; not ${notTwo.join('; ')}` : ''}`);
   const rcpForms = ['v_rcp_f32 v1, -v0', 'v_rcp_f32 v1, v0 quad_perm:[1,0,3,2]', 'v_rcp_f32 v1, v0 dpp8:[1,0,3,2,5,4,7,6]', 'v_rcp_f32 v1, v0 src0_sel:WORD_1'];
   const formOf = (src: string) => {
     const d = decodeBinary(assemble(src).binary)[0];
@@ -7705,6 +7719,8 @@ group('Hardware runs: the shared puzzle runner');
   };
   assert(rcpForms.map(formOf).join() === 'VOP3A,DPP16,DPP8,SDWA' && rcpForms.every(l => cyclesOf(`${l}\ns_endpgm`) === 4) &&
     cyclesOf('v_rcp_f32 v1, v0\nv_add_f32 v2, v1, v1\ns_endpgm') === 5, 'cycles: a quarter-rate instruction takes 4 in its VOP3, DPP and SDWA forms too');
+  const compareVop3 = ['v_cmp_lt_f64 s4, -v[0:1], v[2:3]', 'v_cmp_class_f64 s4, -|v[0:1]|, v2', 'v_cmpx_ne_i64 v[0:1], s[2:3]', 'v_cmp_lt_u64 s4, v[0:1], v[2:3]'];
+  assert(compareVop3.every(l => formOf(l) === 'VOP3A' && cyclesOf(`${l}\ns_endpgm`) === 2), 'cycles: a 64-bit compare takes 2 in its VOP3 form too');
   assert(run.invocations.every(i => i.outputBits.length === 1 && i.outputBits[0].length === 32) && run.invocations[1].outputBits[0][0] === 0x3F800000,
     'runPuzzle: the bits of all 32 lanes of each output register');
   const crashed = runPuzzleBinary(smooth, assemble('v_mov_b32 v3, 0').binary);

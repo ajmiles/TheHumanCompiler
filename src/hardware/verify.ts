@@ -23,8 +23,8 @@ export interface SolutionStats {
   codeSize: number;
   vgprsUsed: number;
   /**
-   * Simulated cycles over all invocations (the Speed board): one per instruction executed, four for a quarter-rate
-   * one, not counting each invocation's s_endpgm.
+   * Simulated cycles over all invocations (the Speed board): one per instruction executed, two for a half-rate one
+   * and four for a quarter-rate one, not counting each invocation's s_endpgm.
    */
   cycles: number;
 }
